@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+projects/
+backups/
+*.db
+*.db-*
+.env
+model-config.local.json
+demo-output/
+*.db
+*.db-*

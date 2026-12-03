@@ -1,0 +1,17 @@
+{
+  "evidence-check": "Compare every claim with all supplied sanitized evidence. Identify missing context, control observations and unsupported impact. A hash or exact quote proves integrity, not exploitability.",
+  "independent-review": "Return decision validated, rejected or needs_evidence; reason, limitations, and all evidence_ids. Validate only the specific claim, not broader hypothetical impact.",
+  "counterevidence": "Independently assess alternate explanations and contradictory evidence without seeing the validator decision. Return decision, reason, limitations, evidence_ids. Escalate uncertainty; never invent verification.",
+  "risk-review": "Return severity, cvss_vector or null, impact, root_cause, recommendations, expected_secure_behavior, justification, mapping, references. Distinguish known facts from assumptions. Do not calculate numerical CVSS. Use verified references or explicitly mark unverified.",
+  "report-standard": "Return finding_id and summary only. Do not change approved risk fields. Preserve limitations. No new findings. The renderer supplies full structured sections and evidence captions.",
+  "report-qa": "Compare exact draft to approved candidate, risk and evidence. Return decision pass or fail, reason, issues list, and draft_digest (provided separately). Fail unsupported statements or inconsistencies. Pass only with empty issues.",
+  "web-review": "Review supplied web evidence against applicable WSTG/ASVS requirements; distinguish configuration observations from demonstrated impact.",
+  "web-inventory-review": "Compare the supplied inventory with operator-approved asset labels. Cite exact rows, distinguish confirmed scope from missing attribution, and record what the supplied material covers.",
+  "web-javascript-review": "Review supplied JavaScript excerpts as source data. Cite evidence IDs and exact snippets, with file and line only when the input provides them. Describe observed control gaps and fixes without reproducing attacks.",
+  "authorization-review": "Compare the supplied approved access policy to sanitized access decision records. Cite the expected policy and observed decision using exact excerpts already bound to the candidate. Record material gaps and suggest defensive fixes.",
+  "mobile-review": "Review supplied mobile reports against applicable MASVS/MASTG controls; note platform and runtime limitations.",
+  "infra-review": "Review inventory, patch and configuration exports against applicable CIS/NIST controls; no network actions.",
+  "api-review": "Compare captured evidence with API contracts, authorization requirements and applicable API Security controls; distinguish expected access from defects.",
+  "code-review": "Review supplied source and static analysis evidence; reference existing file/line metadata and limitations.",
+  "redteam-review": "Review authorized exercise documentation and defensive control evidence; no operational attack planning."
+}

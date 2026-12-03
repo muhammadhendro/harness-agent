@@ -1,0 +1,65 @@
+{
+  "_comment": "Mandatory risk classes per project kind. A class with no coverage entry is unexamined, never clean. Adapted from ARTEX coverage_ledger (goal vulnclass dimension).",
+  "web": {
+    "injection": "SQL, NoSQL, command and template injection",
+    "cross-site-scripting": "Reflected, stored and DOM XSS",
+    "access-control": "Missing or broken authorization",
+    "authentication-session": "Authentication, session and token handling",
+    "ssrf": "Server-side request forgery and URL fetching",
+    "file-handling": "Upload, download, path traversal and include",
+    "transport-headers": "TLS, HSTS and security headers",
+    "business-logic": "Workflow and state-machine abuse",
+    "information-disclosure": "Error, debug and metadata leakage"
+  },
+  "api": {
+    "object-level-authorization": "BOLA: access to another tenant's object",
+    "function-level-authorization": "BFLA: access to an administrative operation",
+    "authentication": "Token, key and credential validation",
+    "input-validation": "Schema, type and mass-assignment enforcement",
+    "rate-limiting": "Throttling and resource-consumption limits",
+    "data-exposure": "Excessive data returned or cached",
+    "inventory-management": "Undocumented or deprecated endpoints",
+    "business-logic": "Sequence and quantity abuse"
+  },
+  "mobile": {
+    "masvs-storage": "Local storage of sensitive data",
+    "masvs-crypto": "Cryptographic primitives and key storage",
+    "masvs-auth": "Authentication and session lifecycle",
+    "masvs-network": "Transport security and certificate handling",
+    "masvs-platform": "Platform interaction and permissions",
+    "masvs-resilience": "Tampering, root/jailbreak and anti-debug controls",
+    "masvs-privacy": "Personal data collection and retention"
+  },
+  "infra": {
+    "patch-management": "Missing patches and unsupported versions",
+    "network-segmentation": "Reachability and trust boundaries",
+    "transport-security": "TLS and protocol configuration",
+    "authentication-hardening": "Accounts, keys and MFA",
+    "logging-monitoring": "Audit logging and detection coverage",
+    "service-exposure": "Unnecessary or unintended services",
+    "endpoint-hardening": "Baseline configuration against a published benchmark"
+  },
+  "code": {
+    "injection": "Untrusted input reaching a sink",
+    "secrets": "Hard-coded credentials and keys",
+    "deserialization": "Unsafe deserialization and parsing",
+    "cryptography": "Weak algorithms, modes and randomness",
+    "dependency-supply-chain": "Vulnerable or unverified dependencies",
+    "concurrency": "Races, locking and resource exhaustion",
+    "error-handling": "Leaks and fail-open paths"
+  },
+  "redteam": {
+    "initial-access": "Defensive coverage of entry paths",
+    "execution": "Control coverage of code execution",
+    "persistence": "Detection of persistence mechanisms",
+    "privilege-escalation": "Control coverage of privilege escalation",
+    "defense-evasion": "Detection of evasion techniques",
+    "credential-access": "Protection and detection of credential theft",
+    "discovery": "Detection of internal discovery",
+    "lateral-movement": "Segmentation and lateral movement detection",
+    "collection": "Protection of collected data",
+    "command-and-control": "Egress control and C2 detection",
+    "exfiltration": "Data-loss prevention and exfiltration detection",
+    "impact": "Control coverage of destructive actions"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "endpoint": "http://127.0.0.1:20128/v1/chat/completions",
+  "key_env": "HARNESS_MODEL_KEY",
+  "allow_sanitized_export": false,
+  "max_output_tokens": 2000,
+  "models": {"validator":"REPLACE_VALIDATOR_MODEL","critic":"REPLACE_DIFFERENT_MODEL","risk":"REPLACE_RISK_MODEL","reporter":"REPLACE_REPORTER_MODEL","qa":"REPLACE_QA_MODEL"}
+}

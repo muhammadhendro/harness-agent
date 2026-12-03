@@ -1,0 +1,33 @@
+Verification on Windows
+
+- 49 unit tests passed with Python 3.11.15 and with Python 3.14.7 under uv.
+- The synthetic workflow reached release and generated its Markdown report.
+- The workflow CLI queued two web evidence reviewers, accepted both confirmed
+  submissions and advanced to validation. Unit tests also covered reopening
+  the ledger, missing evidence, role eligibility and exact quote checks.
+- PowerShell 5.1 detected OpenCode V1. The installer resolved dependencies and
+  generated 12 Hermes profiles and the project-local OpenCode configuration
+  in a temporary directory. Launcher argument and workspace checks used stubs.
+- Hermes 0.21.0 recognized the generated profiles and discovered the ledger
+  metadata tools. OpenCode 1.3.2 resolved the generated permissions and
+  connected to the ledger over stdio.
+- A FastMCP 3.4.12 stdio client listed three metadata tools and retrieved the
+  scoped review context. The evidence body remained in the source snapshot.
+- OpenCode V2 was checked through generated configuration tests. Model calls
+  used fixtures or mocks throughout verification.
+
+v0.4 additions (re-run on this checkout)
+
+- 86 unit tests passed with Python 3.11.15 on Windows: the 49 earlier tests plus
+  12 coverage-ledger, 11 budget, 6 envelope and 8 orchestrator tests.
+- End-to-end smoke on a temporary database: coverage entries with gap warnings,
+  a started run, frontier ordering (run stage before coverage gaps), status with
+  coverage_ledger and budget_state, published snapshot, Reader.overview,
+  ReviewGraph including coverage_ledger, and a FastMCP 3.4.11 client listing the
+  four metadata tools and calling coverage_ledger.
+- CLI checked directly: coverage_ledger.py record/summary and workflow.py
+  frontier/status against the same database.
+
+Not verified here: a real model gateway, a live Hermes or OpenCode launch after
+the supervisor tool list changed (only the generated configuration is covered by
+tests), and PowerShell installer behaviour on this machine.
