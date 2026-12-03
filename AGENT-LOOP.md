@@ -100,6 +100,20 @@ for that role, taken from `review-skills.json`:
 - reporter: `report-standard`;
 - qa: `report-qa`.
 
+Every role gets at least one guide, including the ones that are not a workflow
+stage:
+
+| Role | Guides |
+| --- | --- |
+| `pentest-supervisor` | `supervisor-brief` |
+| `pentest-web` | `evidence-check`, `web-review` |
+| `pentest-redteam` | `evidence-check`, `redteam-review` |
+| `pentest-retest` | `retest-review` |
+| `harness-dev` | `harness-review` |
+| domain specialists | `evidence-check`, their stage guide, `<kind>-review` |
+| reviewer stages | as listed above |
+| any domain role with `-Live` | plus `greybox-live` |
+
 Those guide slugs are harness-specific and do not collide with the general
 skill library listed in `roles.json`. If you also want the library skills
 installed for a profile, copy them into `<profile>/skills/` or enable an

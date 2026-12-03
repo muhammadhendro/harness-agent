@@ -59,7 +59,7 @@ v0.5.1 scaffold and runbook (re-run on this checkout)
 
 v0.6 agent loop (re-run on this checkout)
 
-- 124 unit tests passed with Python 3.11.15: the 110 above plus 11 agent tests
+- 127 unit tests passed with Python 3.11.15: the 110 above plus 11 agent tests
   (role-bound claim and idempotent re-claim, next_actions filtering, submission
   validated by the operator path, foreign packet refused, claim required before
   submit, worker recorded on coverage, heartbeat, no operator method, unknown
@@ -76,3 +76,12 @@ v0.6 agent loop (re-run on this checkout)
 
 Not verified: a real Hermes session against a configured provider, and a live
 greybox run driven by the agent (no authorized target here).
+
+v0.6.1 profile skills for every role
+
+- Every role in roles.json now receives at least one guide: added
+  supervisor-brief, greybox-live, retest-review and harness-review, plus
+  fallbacks for pentest-web, pentest-redteam, pentest-retest and harness-dev.
+- Profile matrix generated on disk for six project kinds (16 profiles):
+  each profile had a skills/ directory with the expected guides, and the
+  live domain profile also received greybox-live.

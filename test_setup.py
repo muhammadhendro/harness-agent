@@ -57,6 +57,30 @@ class TestSetup(unittest.TestCase):
             self.assertTrue(document.startswith('---\nname: independent-review\n'))
             self.assertIn('validated, rejected or needs_evidence', document)
 
+    def test_every_role_has_at_least_one_guide(self):
+        for role in s.ROLES:
+            with self.subTest(role=role):
+                names = s.guide_names(role, 'web')
+                self.assertTrue(names, role)
+                for name in names:
+                    self.assertIn(name, s.GUIDES)
+                    self.assertTrue(s.skill_document(name, role).startswith('---\nname: ' + name))
+
+    def test_live_mode_adds_the_greybox_guide(self):
+        self.assertIn('greybox-live', s.guide_names('pentest-web-js', 'web', live=True))
+        self.assertNotIn('greybox-live', s.guide_names('pentest-validator', 'web', live=True))
+        self.assertNotIn('greybox-live', s.guide_names('pentest-web-js', 'web', live=False))
+
+    def test_domain_kind_selects_only_its_guide(self):
+        for role, kind, expected in (('pentest-mobile', 'mobile', 'mobile-review'),
+                                     ('pentest-infra', 'infra', 'infra-review'),
+                                     ('pentest-code', 'code', 'code-review'),
+                                     ('pentest-validator', 'api', 'api-review')):
+            with self.subTest(role=role):
+                names = s.guide_names(role, kind)
+                self.assertIn(expected, names)
+                self.assertNotIn('web-review', names)
+
     def test_project_kind_selects_the_domain_guide(self):
         with tempfile.TemporaryDirectory() as directory, patch.object(s, 'ROOT', Path(directory)):
             project = Path(directory) / 'projects' / 'API-1'
