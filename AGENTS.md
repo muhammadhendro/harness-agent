@@ -20,6 +20,7 @@ CLI entry points, all taking `--db <path>`:
 - `workflow.py`  v3+ state machine, packets, approvals, coverage, dispatch
 - `coverage_ledger.py`  risk-class coverage entries and ledger reports
 - `orchestrator.py`     planner frontier (read-only)
+- `scaffold.py`         project bootstrap for one assessment kind
 
 ## Invariants — do not break these
 
@@ -62,6 +63,7 @@ CLI entry points, all taking `--db <path>`:
 | `envelope.py` | Nonce-tagged untrusted-data frame (ARTEX ADR-001) |
 | `orchestrator.py` | Planner frontier + serial dispatch loop |
 | `greybox.py` | Opt-in authenticated inventory, CRUD plan, gated executor, observations |
+| `scaffold.py` | Project skeleton: scope.json, ledger, assets, bound greybox config |
 | `review_graph.py` | Linked asset/evidence/workflow view per scenario |
 | `snapshot_reader.py` / `mcp_server.py` | Read-only published snapshot + MCP tools |
 | `setup.py` | Hermes profiles and OpenCode agents, project-bound |

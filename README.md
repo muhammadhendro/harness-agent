@@ -39,6 +39,14 @@ The demo uses synthetic evidence, reviewer decisions and approvals. Choose an ou
 
 ## 3. Create a real authorized review project
 
+Bootstrap the layout, scope file, ledger, one asset per scope label and a bound greybox config in one step:
+
+```powershell
+python -E scaffold.py --project WEB-001 --kind web --scope app.example.test --authorization "AUTH-2026-014" --base-url https://app.example.test
+```
+
+It prints the ordered runbook for the kind. The full operator sequence for a web engagement is in [RUNBOOK-WEB.md](RUNBOOK-WEB.md).
+
 Reuse only sanitized, approved data; no credentials/PII/raw traffic containing secrets. Prepare `$base\scope.json` with:
 
 ```json

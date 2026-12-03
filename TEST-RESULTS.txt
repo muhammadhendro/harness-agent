@@ -46,3 +46,13 @@ v0.5 greybox (re-run on this checkout)
 
 Not verified: a real authenticated target, form login against a live CSRF flow,
 and JavaScript-rendered menus (the module takes a HAR or route list instead).
+
+v0.5.1 scaffold and runbook (re-run on this checkout)
+
+- 110 unit tests passed with Python 3.11.15: the 106 above plus 4 scaffold tests
+  (layout, scope binding, assets, greybox config, idempotent second run,
+  conflicting scope and invalid input refusal).
+- Web bootstrap smoke: scaffold created projects/WEB-001 with ledger, scope.json
+  and greybox.json; a review, proof evidence, candidate, authz specialist run and
+  a coverage entry were registered against it; graph and frontier returned the
+  expected scenario state. No network and no model call.
