@@ -32,7 +32,12 @@ class TestSetup(unittest.TestCase):
             settings = yaml.safe_load(cfg.read_text(encoding='utf-8'))
             self.assertEqual(settings['model'], 'custom-model')
             self.assertEqual(settings['provider'], 'custom-provider')
-            self.assertEqual(settings['mcp_servers'], {})
+            server = settings['mcp_servers']['workflow']
+            self.assertEqual(server['args'][server['args'].index('--role') + 1], role)
+            self.assertIn('agent_mcp.py', ' '.join(server['args']))
+            self.assertEqual(server['tools']['include'], list(s.WORKFLOW_TOOLS))
+            self.assertIn('claim_packet', server['tools']['include'])
+            self.assertNotIn('approve', ' '.join(server['tools']['include']))
             self.assertEqual(settings['platform_toolsets']['cli'], [])
             self.assertFalse(settings['memory']['memory_enabled'])
             self.assertEqual(json.loads((profile / 'harness-review.json').read_text()), {
@@ -40,6 +45,47 @@ class TestSetup(unittest.TestCase):
             })
             self.assertTrue(list(profile.glob('config.yaml.bak-*')))
             self.assertNotEqual(s.profile_id('demo', role), s.profile_id('demo2', role))
+
+    def test_reviewer_profile_gets_its_guides(self):
+        with tempfile.TemporaryDirectory() as directory:
+            home = Path(directory)
+            s.profile(home, 'demo', 'pentest-validator', create=True)
+            profile = home / 'profiles' / s.profile_id('demo', 'pentest-validator')
+            skills = {path.parent.name for path in (profile / 'skills').glob('*/SKILL.md')}
+            self.assertEqual(skills, {'evidence-check', 'independent-review', 'web-review'})
+            document = (profile / 'skills' / 'independent-review' / 'SKILL.md').read_text(encoding='utf-8')
+            self.assertTrue(document.startswith('---\nname: independent-review\n'))
+            self.assertIn('validated, rejected or needs_evidence', document)
+
+    def test_project_kind_selects_the_domain_guide(self):
+        with tempfile.TemporaryDirectory() as directory, patch.object(s, 'ROOT', Path(directory)):
+            project = Path(directory) / 'projects' / 'API-1'
+            project.mkdir(parents=True)
+            (project / 'scope.json').write_text(json.dumps({
+                'project': 'API-1', 'kind': 'api', 'authorization': 'A', 'scope': ['api.invalid'],
+            }), encoding='utf-8')
+            s.profile(Path(directory) / 'home', 'API-1', 'pentest-api', create=True)
+            profile = Path(directory) / 'home' / 'profiles' / s.profile_id('API-1', 'pentest-api')
+            skills = {path.parent.name for path in (profile / 'skills').glob('*/SKILL.md')}
+            self.assertIn('authorization-review', skills)
+            self.assertIn('api-review', skills)
+
+    def test_live_toolsets_apply_only_to_domain_roles(self):
+        with tempfile.TemporaryDirectory() as directory:
+            home = Path(directory)
+            s.profile(home, 'demo', 'pentest-web-js', create=True,
+                      agent_tools=('terminal', 'file'))
+            settings = yaml.safe_load((home / 'profiles' / s.profile_id('demo', 'pentest-web-js')
+                                       / 'config.yaml').read_text(encoding='utf-8'))
+            self.assertEqual(settings['toolsets'], ['terminal', 'file'])
+            self.assertIn('greybox.py', (home / 'profiles' / s.profile_id('demo', 'pentest-web-js')
+                                         / 'SOUL.md').read_text(encoding='utf-8'))
+
+            s.profile(home, 'demo', s.SUPERVISOR, create=True, agent_tools=('terminal',))
+            supervisor = yaml.safe_load((home / 'profiles' / s.profile_id('demo', s.SUPERVISOR)
+                                         / 'config.yaml').read_text(encoding='utf-8'))
+            self.assertEqual(supervisor['toolsets'], ['mcp-ledger'])
+            self.assertNotIn('workflow', supervisor['mcp_servers'])
 
     def test_opencode_formats(self):
         with tempfile.TemporaryDirectory() as directory, patch.object(s, 'ROOT', Path(directory)):

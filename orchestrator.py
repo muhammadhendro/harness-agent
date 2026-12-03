@@ -17,7 +17,7 @@ the text-only advisory stages.
 import argparse
 
 from core import dump, now, require
-from workflow import MODEL_STAGES, Workflow
+from workflow import MODEL_STAGES, SPECIALIST_STAGES, Workflow
 
 PRIORITY = {
     'reclaim': 100,
@@ -51,8 +51,9 @@ def frontier(workflow, limit=50):
         task = tasks.get(run['stage'])
         if run['state'] != 'active' or task is None:
             continue
-        base = dict(run=run['id'], finding=run['finding'], stage=run['stage'],
-                    role=('pentest-' + run['stage']) if run['stage'] in MODEL_ROLES else None,
+        role = SPECIALIST_STAGES.get(run['stage']) or (
+            'pentest-' + run['stage'] if run['stage'] in MODEL_ROLES else None)
+        base = dict(run=run['id'], finding=run['finding'], stage=run['stage'], role=role,
                     task=task['id'], task_state=task['state'], title=run['title'])
         if task['state'] == 'claimed' and task['lease_until'] and task['lease_until'] < now():
             items.append(dict(base, kind='reclaim', priority=PRIORITY['reclaim'],

@@ -4,6 +4,7 @@ param(
   [switch]$Apply,
   [switch]$UpdateExisting,
   [switch]$OnlyOpenCode,
+  [switch]$Live,
   [string]$HermesHome = (Join-Path $HOME '.hermes'),
   [string[]]$Roles = @('pentest-supervisor', 'pentest-web-recon', 'pentest-web-js', 'pentest-api',
                      'pentest-mobile', 'pentest-infra', 'pentest-code',
@@ -44,12 +45,15 @@ try {
   CheckExit
   uv run python -E -m unittest -v
   CheckExit
+  $liveRoles = @('pentest-web', 'pentest-web-recon', 'pentest-web-js', 'pentest-api',
+                 'pentest-mobile', 'pentest-infra', 'pentest-code', 'pentest-redteam')
   if (-not $OnlyOpenCode) {
     Get-Command hermes -ErrorAction Stop | Out-Null
     foreach ($name in $roles) {
       $profileId = Get-HarnessProfileName -Project $Project -Role $name
       $folder = Join-Path (Join-Path $HermesHome 'profiles') $profileId
       $profileArgs = @('--home', $HermesHome, '--project', $Project, '--profile', $name)
+      if ($Live -and $name -in $liveRoles) { $profileArgs += @('--agent-tools', 'terminal', '--agent-tools', 'file') }
       if (Test-Path -LiteralPath $folder) {
         if (-not $UpdateExisting) { continue }
       } else { $profileArgs += '--create-profile' }
@@ -59,7 +63,8 @@ try {
   }
   uv run python -E setup.py --project $Project --opencode $OpenCodeMajor
   CheckExit
-  Write-Host 'Done. Configure provider manually for each new profile. Read README.md for demo and smoke tests.'
+  if ($Live) { Write-Host 'Live mode: domain profiles got terminal and file toolsets. They still need --apply and --allow-writes for any write.' }
+  Write-Host 'Done. Configure provider manually for each new profile. Read README.md and AGENT-LOOP.md.'
 } finally {
   Pop-Location
 }

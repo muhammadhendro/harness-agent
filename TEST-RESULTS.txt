@@ -56,3 +56,23 @@ v0.5.1 scaffold and runbook (re-run on this checkout)
   and greybox.json; a review, proof evidence, candidate, authz specialist run and
   a coverage entry were registered against it; graph and frontier returned the
   expected scenario state. No network and no model call.
+
+v0.6 agent loop (re-run on this checkout)
+
+- 124 unit tests passed with Python 3.11.15: the 110 above plus 11 agent tests
+  (role-bound claim and idempotent re-claim, next_actions filtering, submission
+  validated by the operator path, foreign packet refused, claim required before
+  submit, worker recorded on coverage, heartbeat, no operator method, unknown
+  role refused, MCP tool surface without approve/release, project binding) and
+  3 new profile tests (workflow server per role, generated skills, live toolsets).
+- Profile tests cover the workflow MCP server binding per role, generated
+  skills per stage and project kind, and live toolsets applied only to domain
+  roles (never the supervisor).
+
+- agent_mcp.py spawned over a real stdio transport with a FastMCP client: six
+  tools listed, claim_packet returned the validator packet, submit_result
+  advanced the run to critic, and a second claim reported no pending task.
+  No approval or release tool exists.
+
+Not verified: a real Hermes session against a configured provider, and a live
+greybox run driven by the agent (no authorized target here).
