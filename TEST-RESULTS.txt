@@ -59,7 +59,7 @@ v0.5.1 scaffold and runbook (re-run on this checkout)
 
 v0.6 agent loop (re-run on this checkout)
 
-- 128 unit tests passed with Python 3.11.15: the 110 above plus 11 agent tests
+- 139 unit tests passed with Python 3.11.15: the 110 above plus 11 agent tests
   (role-bound claim and idempotent re-claim, next_actions filtering, submission
   validated by the operator path, foreign packet refused, claim required before
   submit, worker recorded on coverage, heartbeat, no operator method, unknown
@@ -97,3 +97,14 @@ v0.6.2 evil.id rehearsal and inventory hygiene
   scaffold, inventory (7 in scope, 1 skipped), plan with one CRUD sequence,
   specialist js, validator, critic, risk, approval, reporter, QA, release,
   report (1.9 KB with the coverage section), coverage record, publish and reader.
+
+v0.7 chat conductor
+
+- 11 conductor tests: engagement status, start with specialists, dispatch to the
+  operator gate, report only after release, coverage and publish, chat approval
+  disabled by default, phrase mismatch refused, phrase from the environment
+  required, project binding, MCP surface with and without approval tools.
+- 3 profile tests: conductor toolsets and conductor-runbook skill, approval tools
+  only with --chat-approval, conductor mode ignored for non-supervisor roles.
+- Not verified: a real conversational session against a provider; the conductor
+  tools and profile configuration are exercised directly.

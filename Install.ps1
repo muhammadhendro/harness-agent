@@ -5,6 +5,8 @@ param(
   [switch]$UpdateExisting,
   [switch]$OnlyOpenCode,
   [switch]$Live,
+  [switch]$Conductor,
+  [switch]$ChatApproval,
   [string]$HermesHome = (Join-Path $HOME '.hermes'),
   [string[]]$Roles = @('pentest-supervisor', 'pentest-web-recon', 'pentest-web-js', 'pentest-api',
                      'pentest-mobile', 'pentest-infra', 'pentest-code',
@@ -54,6 +56,8 @@ try {
       $folder = Join-Path (Join-Path $HermesHome 'profiles') $profileId
       $profileArgs = @('--home', $HermesHome, '--project', $Project, '--profile', $name)
       if ($Live -and $name -in $liveRoles) { $profileArgs += @('--agent-tools', 'terminal', '--agent-tools', 'file') }
+      if ($name -eq 'pentest-supervisor' -and $Conductor) { $profileArgs += '--conductor' }
+      if ($name -eq 'pentest-supervisor' -and $ChatApproval) { $profileArgs += '--chat-approval' }
       if (Test-Path -LiteralPath $folder) {
         if (-not $UpdateExisting) { continue }
       } else { $profileArgs += '--create-profile' }
@@ -64,6 +68,7 @@ try {
   uv run python -E setup.py --project $Project --opencode $OpenCodeMajor
   CheckExit
   if ($Live) { Write-Host 'Live mode: domain profiles got terminal and file toolsets. They still need --apply and --allow-writes for any write.' }
+  if ($Conductor) { Write-Host 'Conductor mode: the supervisor orchestrates from chat. Add -ChatApproval to allow approve/release with the operator phrase.' }
   Write-Host 'Done. Configure provider manually for each new profile. Read README.md and AGENT-LOOP.md.'
 } finally {
   Pop-Location

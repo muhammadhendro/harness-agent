@@ -45,9 +45,11 @@ CLI entry points, all taking `--db <path>`:
    parent's remaining tokens.
 7. **Scope is an explicit label allow-list.** Assets must exactly match
    `meta['scope']`; this is not a DNS/URL firewall.
-8. **Agent profiles cannot approve.** `agent_tools.OPERATOR_ONLY` names the
-   operator commands; no MCP tool may expose `approve`, `release`, `retest`,
-   `budget`, `publish`, `recover` or `reclaim`. The agent session opens a fresh
+8. **Agent profiles cannot approve by default.** `agent_tools.OPERATOR_ONLY`
+   names the operator commands; the reviewer MCP server exposes none of them. The
+   conductor exposes `approve_run`/`release_run` only when generated with
+   `--chat-approval`, and each call must match `HARNESS_APPROVAL_PHRASE` from the
+   operator environment; without it the tools do not exist in the session. The agent session opens a fresh
    SQLite connection per call because MCP tool calls run off the main thread.
 9. **Greybox is opt-in and never imported by the core.** It requires a config
    whose `authorization_ref` equals `meta['authorization']`, checks every URL and
@@ -70,6 +72,7 @@ CLI entry points, all taking `--db <path>`:
 | `scaffold.py` | Project skeleton: scope.json, ledger, assets, bound greybox config |
 | `agent_tools.py` | Role-bound claim/submit/coverage session for MCP profiles |
 | `agent_mcp.py` | Workflow MCP server for one profile role (no approval tools) |
+| `conductor.py` / `conductor_mcp.py` | Chat orchestrator for the supervisor profile |
 | `review_graph.py` | Linked asset/evidence/workflow view per scenario |
 | `snapshot_reader.py` / `mcp_server.py` | Read-only published snapshot + MCP tools |
 | `setup.py` | Hermes profiles and OpenCode agents, project-bound |

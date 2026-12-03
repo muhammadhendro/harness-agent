@@ -111,6 +111,48 @@ class TestSetup(unittest.TestCase):
             self.assertEqual(supervisor['toolsets'], ['mcp-ledger'])
             self.assertNotIn('workflow', supervisor['mcp_servers'])
 
+    def test_conductor_profile_gets_orchestration_tools(self):
+        with tempfile.TemporaryDirectory() as directory:
+            home = Path(directory)
+            s.profile(home, 'demo', s.SUPERVISOR, create=True, conductor=True)
+            profile = home / 'profiles' / s.profile_id('demo', s.SUPERVISOR)
+            settings = yaml.safe_load((profile / 'config.yaml').read_text(encoding='utf-8'))
+            server = settings['mcp_servers']['conductor']
+            self.assertIn('conductor_mcp.py', ' '.join(server['args']))
+            self.assertEqual(server['tools']['include'], list(s.CONDUCTOR_TOOLS))
+            self.assertNotIn('approve_run', server['tools']['include'])
+            self.assertNotIn('--allow-approval', server['args'])
+            self.assertEqual(settings['toolsets'], ['terminal', 'file'])
+            skills = {path.parent.name for path in (profile / 'skills').glob('*/SKILL.md')}
+            self.assertEqual(skills, {'supervisor-brief', 'conductor-runbook'})
+            soul = (profile / 'SOUL.md').read_text(encoding='utf-8')
+            self.assertIn('conductor', soul)
+            self.assertIn('confirmation phrase', soul)
+
+    def test_conductor_chat_approval_adds_the_gates(self):
+        with tempfile.TemporaryDirectory() as directory:
+            home = Path(directory)
+            s.profile(home, 'demo', s.SUPERVISOR, create=True, conductor=True,
+                      chat_approval=True)
+            profile = home / 'profiles' / s.profile_id('demo', s.SUPERVISOR)
+            settings = yaml.safe_load((profile / 'config.yaml').read_text(encoding='utf-8'))
+            server = settings['mcp_servers']['conductor']
+            self.assertIn('approve_run', server['tools']['include'])
+            self.assertIn('release_run', server['tools']['include'])
+            self.assertIn('--allow-approval', server['args'])
+            self.assertEqual(settings['mcp_servers']['conductor']['tools']['include'],
+                             list(s.CONDUCTOR_TOOLS) + ['approve_run', 'release_run'])
+
+    def test_conductor_mode_only_applies_to_the_supervisor(self):
+        with tempfile.TemporaryDirectory() as directory:
+            home = Path(directory)
+            s.profile(home, 'demo', 'pentest-validator', create=True, conductor=True)
+            settings = yaml.safe_load((home / 'profiles' / s.profile_id('demo', 'pentest-validator')
+                                       / 'config.yaml').read_text(encoding='utf-8'))
+            self.assertIn('workflow', settings['mcp_servers'])
+            self.assertNotIn('conductor', settings['mcp_servers'])
+            self.assertEqual(settings['toolsets'], [])
+
     def test_opencode_formats(self):
         with tempfile.TemporaryDirectory() as directory, patch.object(s, 'ROOT', Path(directory)):
             for major in (1, 2):
