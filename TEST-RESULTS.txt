@@ -31,3 +31,18 @@ v0.4 additions (re-run on this checkout)
 Not verified here: a real model gateway, a live Hermes or OpenCode launch after
 the supervisor tool list changed (only the generated configuration is covered by
 tests), and PowerShell installer behaviour on this machine.
+
+v0.5 greybox (re-run on this checkout)
+
+- 106 unit tests passed with Python 3.11.15 on Windows: the 86 above plus 20
+  greybox tests (scope, redirect refusal, HAR/OpenAPI/HTML/route inventory,
+  CRUD plan shape, dry run, write blocking, capture substitution, redaction,
+  request cap, coverage recording, observation-to-evidence, form and bearer
+  login, CSRF extraction, session verification).
+- CLI smoke with no network: inventory from a route list and an OpenAPI document,
+  plan with one create/read/update/delete sequence plus read surfaces, dry-run
+  execution, session dry run, and both gates refused as expected (write method
+  missing from allow_methods; authorization_ref mismatch).
+
+Not verified: a real authenticated target, form login against a live CSRF flow,
+and JavaScript-rendered menus (the module takes a HAR or route list instead).

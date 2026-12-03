@@ -9,3 +9,5 @@ model-config.local.json
 demo-output/
 *.db
 *.db-*
+greybox.local.json
+*.har

@@ -1,6 +1,8 @@
-# Cybersecurity Harness v0.4 — Hermes + OpenCode + ARTEX-derived core
+# Cybersecurity Harness v0.5 — Hermes + OpenCode + ARTEX-derived core + opt-in greybox
 
-Windows-first, local, evidence-driven security review harness. The package implements the workflow from an operator-supplied candidate finding and sanitized evidence to independent review, risk, approval, reporting, QA, release and retest. It does not perform live scanning, exploitation, credential operations or autonomous attack planning. It does not bundle ARTEX or copy Go source. Concepts adapted from ARTEX: asset/review graphs, evidence binding, durable state, budgets and approval.
+Windows-first, local, evidence-driven security review harness. The package implements the workflow from an operator-supplied candidate finding and sanitized evidence to independent review, risk, approval, reporting, QA, release and retest. It does not perform live scanning, exploitation, credential operations or autonomous attack planning in its offline core. The opt-in `greybox.py` module can drive an authorized authenticated session with scope, method and rate gates; see [GREYBOX.md](GREYBOX.md). It does not bundle ARTEX or copy Go source. Concepts adapted from ARTEX: asset/review graphs, evidence binding, durable state, budgets and approval.
+
+v0.5 adds the greybox module: authenticated inventory (HAR, OpenAPI, HTML, route list), a coverage-driven CRUD plan, a gated executor, and observations that become evidence.
 
 v0.4 adds the parts of ARTEX that map onto an offline review: a **risk-class coverage ledger** (an unexamined class is never clean), **hierarchical budgets with a wrap-up reserve**, **leases with reclaim**, a **nonce-tagged untrusted-data envelope**, and a **planner frontier plus serial dispatch**. See [ARTEX-CORE.md](ARTEX-CORE.md) for the source-file mapping, the deviations and the licence note.
 
@@ -180,11 +182,32 @@ Allowed outcomes: fixed, still_present, cannot_confirm. `status` exposes retest 
 ## 9. Architecture and limits
 
 - Core: `core.py` SQLite asset/review/evidence/finding graph with SHA-256 and exact quotes; `workflow.py` state machine, role packets, leases, audit events, duplicate detection, approval and release digests.
+- Greybox: `greybox.py` scope checks, authenticated session, inventory parsers, plan/CRUD builder, gated executor, redacted observations and evidence promotion. Never imported by the offline core; dry run by default. Details in [GREYBOX.md](GREYBOX.md).
 - ARTEX-derived: `coverage_ledger.py` (risk-class ledger, gaps, completeness), `budget.py` (hierarchical caps, wrap-up reserve, metering), `envelope.py` (nonce framing for untrusted text), `orchestrator.py` (frontier, serial dispatch). Details and deviations in [ARTEX-CORE.md](ARTEX-CORE.md).
 - Model adapter: `model_review.py` with opt-in local gateway only, no model tools; it refuses to approve, release or rewrite a finding. Manual Hermes/OpenCode runtime remains available via existing role launch scripts. No automatic invocation of real Hermes/OpenCode profiles from the queue. `dispatch` is serial and synchronous, with no daemon, parallel workers or course correction.
 - Policy: fixed routes, operator-approved scope labels, bounded payloads, role/digest checks, gated writes, no target network interface. This is not authenticated role identity, tamper-proof audit storage or an OS execution sandbox. A user with DB/code access can bypass checks. Keep local accounts/VMs isolated; no agent access to DB or operator shell. Model outputs and evidence are untrusted.
 - Observability: SQLite task/usage/event records, status JSON (including `coverage_ledger` and `budget_state`), lease deadlines; no external tracing service or dashboard.
 - Evaluation: deterministic unit tests + synthetic full lifecycle, not AI detection precision or real penetration-testing benchmarks.
-- No recording proxy, live attack loop, automatic recon, exploitation, remote workers, CVSS v4 calculator, report document rendering, or automatic standards seeding. Coverage is only as complete as the entries an operator records; mandatory classes are a prompt to test, not a test.
+- No recording proxy, live attack loop, automatic recon, exploitation, remote workers, CVSS v4 calculator, report document rendering, or automatic standards seeding. The greybox module is the only networked path: operator-supplied credentials, explicit `--apply`, read-only by default, writes behind two additional switches, and no vulnerability verdict. Coverage is only as complete as the entries an operator records; mandatory classes are a prompt to test, not a test.
+
+## 10. Greybox: authenticated surface and CRUD testing (opt-in)
+
+`greybox.py` is the only module that talks to a target. It logs in with a form or bearer token, inventories endpoints from a HAR export, an OpenAPI document, an HTML page or a route manifest, plans read checks plus create/read/update/delete sequences, and executes them only when every gate agrees. Credentials come from environment variables; requests and responses are stored redacted; each executed request becomes `needs_follow_up` in the coverage ledger until an analyst classifies it.
+
+```powershell
+Copy-Item .\greybox.example.json .\greybox.local.json
+$env:GREYBOX_USER = 'operator-account'; $env:GREYBOX_PASS = '...'
+uv run python -E greybox.py --db $db --config .\greybox.local.json inventory --openapi .\openapi.json --har .\session.har
+uv run python -E greybox.py --db $db --config .\greybox.local.json plan $review --output .\plan.json
+uv run python -E greybox.py --db $db --config .\greybox.local.json session --apply
+uv run python -E greybox.py --db $db --config .\greybox.local.json run .\plan.json            # dry run
+uv run python -E greybox.py --db $db --config .\greybox.local.json run .\plan.json --apply    # reads only
+uv run python -E greybox.py --db $db --config .\greybox.local.json run .\plan.json --apply --allow-writes
+uv run python -E greybox.py --db $db --config .\greybox.local.json evidence OBS-... 'Caption'
+```
+
+Gates: `authorization_ref` must equal the engagement authorization; every URL and redirect hop is checked against `hosts`/`path_prefixes`; `allow_methods` bounds the verbs; writes need both `--allow-writes` and a matching allow-list entry; `--apply` is required to send anything. Rate and request caps apply, and secret headers plus configured patterns are redacted before storage.
+
+For a client-rendered dashboard, capture the menu surface once while logged in (DevTools HAR export or a route list) and feed it to `inventory`; this repository deliberately does not bundle a headless browser. Full details, the CRUD sequence table and the limits are in [GREYBOX.md](GREYBOX.md).
 
 Legacy v0.2 commands and example import formats are documented in `LEGACY-V2.md` for reference only. Do not mix legacy release with v3 release.

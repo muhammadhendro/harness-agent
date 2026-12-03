@@ -44,6 +44,12 @@ CLI entry points, all taking `--db <path>`:
    parent's remaining tokens.
 7. **Scope is an explicit label allow-list.** Assets must exactly match
    `meta['scope']`; this is not a DNS/URL firewall.
+8. **Greybox is opt-in and never imported by the core.** It requires a config
+   whose `authorization_ref` equals `meta['authorization']`, checks every URL and
+   redirect hop against host/path scope, defaults to a dry run, blocks writes
+   unless `allow_methods` lists the verb *and* `--allow-writes` is passed, and
+   redacts secret headers before storing an observation. An executed request is
+   `needs_follow_up` coverage, never a clean verdict.
 
 ## Module map
 
@@ -55,6 +61,7 @@ CLI entry points, all taking `--db <path>`:
 | `budget.py` | Hierarchical budget arithmetic and metering (ARTEX `agent/budget.go`) |
 | `envelope.py` | Nonce-tagged untrusted-data frame (ARTEX ADR-001) |
 | `orchestrator.py` | Planner frontier + serial dispatch loop |
+| `greybox.py` | Opt-in authenticated inventory, CRUD plan, gated executor, observations |
 | `review_graph.py` | Linked asset/evidence/workflow view per scenario |
 | `snapshot_reader.py` / `mcp_server.py` | Read-only published snapshot + MCP tools |
 | `setup.py` | Hermes profiles and OpenCode agents, project-bound |
@@ -68,5 +75,6 @@ CLI entry points, all taking `--db <path>`:
 - New tables go in the module that owns them and are created with `CREATE TABLE IF NOT
   EXISTS`; schema changes to `workflow_tasks` use `ensure_column`.
 - Tests use `Workflow(':memory:')` or a temp directory and synthetic fixtures only.
-  Never add a test that needs the network, a model, or a real target.
+  Never add a test that needs the network, a model, or a real target. Greybox
+  tests inject a fake `send` callable; no test may open a socket.
 - When you port behaviour from ARTEX, record it in `ARTEX-CORE.md` and cite the file.

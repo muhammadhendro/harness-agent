@@ -1,0 +1,23 @@
+{
+  "_comment": "Copy to greybox.local.json (gitignored). Credentials come from environment variables, never from this file.",
+  "base_url": "https://app.example.test",
+  "hosts": ["app.example.test"],
+  "path_prefixes": ["/"],
+  "authorization_ref": "MUST EQUAL the authorization string of the engagement ledger",
+  "auth": {
+    "type": "form",
+    "login_url": "https://app.example.test/login",
+    "username_env": "GREYBOX_USER",
+    "password_env": "GREYBOX_PASS",
+    "username_field": "username",
+    "password_field": "password",
+    "csrf_field": "csrf_token"
+  },
+  "verify_url": "https://app.example.test/api/me",
+  "allow_methods": ["GET"],
+  "content_type": "application/json",
+  "write_payload": {"name": "{marker}", "description": "automated probe {marker}"},
+  "rate_per_second": 1,
+  "max_requests": 200,
+  "redact_patterns": ["eyJ[A-Za-z0-9._-]+"]
+}
