@@ -223,6 +223,9 @@ def profile(home, project, name, *, create=False, agent_tools=(), conductor=Fals
         backup(cfg)
         backup(directory / 'SOUL.md')
         write_profile(directory)
+    ledger = ROOT / 'projects' / project / 'ledger.db'
+    if not ledger.is_file():
+        print(f'WARNING: no ledger at {ledger}; create the project first, or the MCP tools will refuse to start')
     print('Configured', directory.name)
 
 

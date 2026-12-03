@@ -22,6 +22,48 @@ $env:HARNESS_APPROVAL_PHRASE = 'CONFIRM-EVIL-01'
 Without `-Conductor` the supervisor stays metadata-only and cannot change
 anything.
 
+## Configure the profile once, then launch it
+
+A generated profile is its own Hermes home: it has `config.yaml`, `.env`, `SOUL.md`
+and `skills/` but starts with no model and no API key. Point `HERMES_HOME` at the
+profile directory and configure it once:
+
+```powershell
+# Install.ps1 prints each profile name; find the supervisor one:
+$profile = (Get-ChildItem "$HOME\.hermes\profiles" -Directory |
+            Where-Object Name -like '*pentest-supervisor').FullName
+$env:HERMES_HOME = $profile
+hermes setup model        # or: hermes model
+hermes status             # confirm model and provider
+hermes mcp list           # conductor, 10 tools
+hermes mcp test conductor # connects over stdio and lists the tools
+```
+
+If you already have a working `.env` in another Hermes home, copying the API key
+lines into `<profile>\.env` is equivalent; the model/provider names live in the
+profile's `config.yaml`.
+
+Then launch the conversation. `Run-Hermes.ps1` sets `HERMES_HOME` to the profile,
+changes into `projects/<id>/review-workspace` and starts `hermes chat`:
+
+```powershell
+$env:GREYBOX_USER = 'operator-account'; $env:GREYBOX_PASS = '...'
+$env:HARNESS_APPROVAL_PHRASE = 'CONFIRM-EVIL-01'   # only with -ChatApproval
+.\Run-Hermes.ps1 -Project EVIL -Role pentest-supervisor
+```
+
+Worker profiles launch the same way in their own window, and each claims only its
+own stage:
+
+```powershell
+.\Run-Hermes.ps1 -Project EVIL -Role pentest-web-js
+.\Run-Hermes.ps1 -Project EVIL -Role pentest-validator
+```
+
+These profiles live under the harness root (`$HOME\.hermes` by default), not the
+default Hermes install root, so `hermes profile list` will not show them. Use the
+launcher, or set `HERMES_HOME` yourself as above.
+
 ## Tools
 
 ```

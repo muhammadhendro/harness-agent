@@ -6,6 +6,7 @@ different role, and every submission is validated by the same Workflow code the
 operator CLI uses.
 """
 import argparse
+from pathlib import Path
 
 from fastmcp import FastMCP
 
@@ -13,6 +14,8 @@ from agent_tools import AGENT_ROLES, AgentSession
 
 
 def build_workflow(db, role, expected_project=None):
+    if not Path(db).is_file():
+        raise ValueError(f'project ledger not found: {db}; run scaffold.py or core.py init first')
     session = AgentSession(db, role)
     if expected_project is not None and session.project() != expected_project:
         raise ValueError('ledger belongs to another project')

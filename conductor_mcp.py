@@ -15,6 +15,8 @@ from conductor import Conductor
 
 
 def build_conductor(db, project, allow_approval=False, phrase_env='HARNESS_APPROVAL_PHRASE'):
+    if not Path(db).is_file():
+        raise ValueError(f'project ledger not found: {db}; run scaffold.py or core.py init first')
     conductor = Conductor(db, project, allow_approval=allow_approval, phrase_env=phrase_env)
     meta = conductor.engagement_status(limit=1)
     if meta['project'] != project:
