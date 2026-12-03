@@ -69,7 +69,8 @@ launcher, or set `HERMES_HOME` yourself as above.
 ```
 mcp_conductor_engagement_status   project, scope, runs, tasks, next actions, gaps, budget
 mcp_conductor_start_review        queue a run for a candidate, with specialists
-mcp_conductor_dispatch_stages     run validator/critic/risk/reporter/QA serially
+mcp_conductor_dispatch_stages     run the advisory stages serially
+mcp_conductor_run_until_gate      same, until the operator gate, specialists included
 mcp_conductor_record_coverage     record what was examined per surface and risk class
 mcp_conductor_publish_snapshot    publish metadata for the review agents
 mcp_conductor_write_report        write the released Markdown report

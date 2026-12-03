@@ -65,6 +65,7 @@ DOMAIN_SKILLS = {kind: kind + '-review' for kind in ROUTES}
 RISK_FIELDS = ('impact', 'root_cause', 'recommendations', 'expected_secure_behavior',
                'justification', 'mapping', 'references')
 MODEL_STAGES = ('validator', 'critic', 'risk', 'reporter', 'qa')
+ADVISORY_STAGES = MODEL_STAGES + tuple(SPECIALIST_STAGES)
 SPECIALIST_DECISIONS = ('ready_for_validation', 'needs_evidence')
 REVIEW_DECISIONS = ('validated', 'rejected', 'needs_evidence')
 SPECIALIST_FIELDS = ('decision', 'reason', 'limitations', 'evidence_refs')

@@ -159,8 +159,8 @@ class ConductorMcpTest(unittest.TestCase):
     def test_surface_without_approval(self):
         names = self.tools()
         self.assertEqual(names, {'engagement_status', 'start_review', 'dispatch_stages',
-                                 'record_coverage', 'publish_snapshot', 'write_report',
-                                 'reclaim_expired', 'record_retest'})
+                                 'run_until_gate', 'record_coverage', 'publish_snapshot',
+                                 'write_report', 'reclaim_expired', 'record_retest'})
 
     def test_surface_with_chat_approval(self):
         names = self.tools(allow_approval=True)

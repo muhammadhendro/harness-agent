@@ -17,7 +17,7 @@ the text-only advisory stages.
 import argparse
 
 from core import dump, now, require
-from workflow import MODEL_STAGES, SPECIALIST_STAGES, Workflow
+from workflow import ADVISORY_STAGES, MODEL_STAGES, SPECIALIST_STAGES, Workflow
 
 PRIORITY = {
     'reclaim': 100,
@@ -70,7 +70,7 @@ def frontier(workflow, limit=50):
                               action='claim and run the advisory model'))
         else:
             items.append(dict(base, kind='specialist_stage', priority=PRIORITY['specialist_stage'],
-                              action='claim and hand the packet to the assigned reviewer'))
+                              action='claim and run the assigned advisory reviewer'))
     for review in coverage['reviews']:
         for name in review['unexamined']:
             items.append(dict(kind='coverage_gap', priority=PRIORITY['coverage_gap'],
@@ -103,13 +103,13 @@ def dispatch(workflow, config, max_steps=8):
     for _ in range(max_steps):
         candidates = []
         for run in _runs(workflow):
-            if run['state'] != 'active' or run['stage'] not in MODEL_STAGES:
+            if run['state'] != 'active' or run['stage'] not in ADVISORY_STAGES:
                 continue
             task = _tasks(workflow, run['id']).get(run['stage'])
             if task is not None and task['state'] == 'pending':
                 candidates.append(run)
         if not candidates:
-            stopped = 'no model stage pending'
+            stopped = 'no advisory stage pending'
             break
         run = candidates[0]
         try:

@@ -119,6 +119,37 @@ skill library listed in `roles.json`. If you also want the library skills
 installed for a profile, copy them into `<profile>/skills/` or enable an
 external skills directory; the harness does not bundle them.
 
+## Automation: every role runs on its own
+
+`dispatch` now covers the specialist stages too (`web_recon`, `web_js`,
+`authz_review`, `mobile_review`, `infra_review`, `code_review`) as well as
+`validator`, `critic`, `risk`, `reporter` and `qa`. One call advances the whole
+chain and stops at the operator gate.
+
+Three ways to run it unattended:
+
+1. **Conductor tool** — in chat: `run_until_gate(model-config.local.json)`.
+   Advances every advisory stage, specialists included, then reports the gate.
+2. **Worker daemon** — one process for one role, or all roles:
+
+   ```powershell
+   python -E worker.py --db $db --config .\model-config.local.json --roles all
+   # single pass, useful in CI or cron:
+   python -E worker.py --db $db --config .\model-config.local.json --roles all --once
+   ```
+
+   Each pass claims the next packet for a role, asks the adapter for the
+   response the contract names, submits, and moves on. `--continue-on-error`
+   recovers a refused task and retries; by default the daemon stops on the first
+   refusal so a bad packet is not retried forever. A budget must be configured,
+   because every call reserves against it.
+3. **Profile sessions** — one `Run-Hermes.ps1` per role, in parallel windows.
+   Use this when a human should watch each stage; the tools and gates are the
+   same.
+
+None of them approves or releases. When the chain reaches `approval`, the
+conductor reports the gate and waits for the operator (or the CLI command).
+
 ## Live mode
 
 `Install.ps1 -Live` adds the `terminal` and `file` toolsets to the domain

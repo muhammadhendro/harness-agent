@@ -3,5 +3,17 @@
   "key_env": "HARNESS_MODEL_KEY",
   "allow_sanitized_export": false,
   "max_output_tokens": 2000,
-  "models": {"validator":"REPLACE_VALIDATOR_MODEL","critic":"REPLACE_DIFFERENT_MODEL","risk":"REPLACE_RISK_MODEL","reporter":"REPLACE_REPORTER_MODEL","qa":"REPLACE_QA_MODEL"}
+  "models": {
+    "validator": "REPLACE_VALIDATOR_MODEL",
+    "critic": "REPLACE_DIFFERENT_MODEL",
+    "risk": "REPLACE_RISK_MODEL",
+    "reporter": "REPLACE_REPORTER_MODEL",
+    "qa": "REPLACE_QA_MODEL",
+    "web_recon": "REPLACE_RECON_MODEL",
+    "web_js": "REPLACE_JS_MODEL",
+    "authz_review": "REPLACE_AUTHZ_MODEL",
+    "mobile_review": "REPLACE_MOBILE_MODEL",
+    "infra_review": "REPLACE_INFRA_MODEL",
+    "code_review": "REPLACE_CODE_MODEL"
+  }
 }

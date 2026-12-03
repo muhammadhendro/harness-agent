@@ -42,6 +42,12 @@ def build_conductor(db, project, allow_approval=False, phrase_env='HARNESS_APPRO
         return conductor.dispatch(config, max_steps)
 
     @server.tool
+    def run_until_gate(config_path: str, max_steps: int = 20) -> dict:
+        """Advance every advisory stage, specialists included, until the operator gate."""
+        config = json.loads(Path(config_path).read_text(encoding='utf-8-sig'))
+        return conductor.run_until_gate(config, max_steps)
+
+    @server.tool
     def record_coverage(review: str, surface: str, risk_area: str, outcome: str,
                         evidence: str = '', reason: str = '') -> dict:
         """Record what was examined. no_issue_found needs evidence; ruled_out needs a reason."""

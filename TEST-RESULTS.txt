@@ -59,7 +59,7 @@ v0.5.1 scaffold and runbook (re-run on this checkout)
 
 v0.6 agent loop (re-run on this checkout)
 
-- 139 unit tests passed with Python 3.11.15: the 110 above plus 11 agent tests
+- 147 unit tests passed with Python 3.11.15: the 110 above plus 11 agent tests
   (role-bound claim and idempotent re-claim, next_actions filtering, submission
   validated by the operator path, foreign packet refused, claim required before
   submit, worker recorded on coverage, heartbeat, no operator method, unknown
@@ -108,3 +108,14 @@ v0.7 chat conductor
   only with --chat-approval, conductor mode ignored for non-supervisor roles.
 - Not verified: a real conversational session against a provider; the conductor
   tools and profile configuration are exercised directly.
+
+v0.8 unattended execution
+
+- Dispatch now covers ADVISORY_STAGES (specialists plus validator/critic/risk/
+  reporter/QA); the model adapter validates a per-stage model route instead of
+  requiring every route up front.
+- 5 worker tests: specialist-to-review chain, refusal stops by default, recover
+  and continue, unknown role refused, conductor run_until_gate.
+- Worker daemon exercised with a fake adapter; no network.
+- Not verified: a real gateway, and a long-running daemon left up across a
+  tournament; the loop is synchronous by design.

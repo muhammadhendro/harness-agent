@@ -28,8 +28,9 @@ PACKET_REVIEWERS = tuple('pentest-' + stage for stage in MODEL_STAGES)
 BUILT_IN_AGENTS = ('build', 'plan', 'general', 'explore')
 WORKFLOW_TOOLS = ('next_actions', 'claim_packet', 'heartbeat', 'submit_result',
                   'record_coverage', 'status')
-CONDUCTOR_TOOLS = ('engagement_status', 'start_review', 'dispatch_stages', 'record_coverage',
-                   'publish_snapshot', 'write_report', 'reclaim_expired', 'record_retest')
+CONDUCTOR_TOOLS = ('engagement_status', 'start_review', 'dispatch_stages', 'run_until_gate',
+                   'record_coverage', 'publish_snapshot', 'write_report', 'reclaim_expired',
+                   'record_retest')
 CONDUCTOR_APPROVAL_TOOLS = ('approve_run', 'release_run')
 LIVE_TOOLSETS = ('terminal', 'file', 'code_execution')
 SUPERVISOR_ONLY = True

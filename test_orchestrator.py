@@ -121,7 +121,7 @@ class TestDispatch(unittest.TestCase):
             result = dispatch(self.workflow, {}, max_steps=5)
         self.assertEqual([step['stage'] for step in result['steps']],
                          ['validator', 'critic', 'risk'])
-        self.assertEqual(result['stopped_reason'], 'no model stage pending')
+        self.assertEqual(result['stopped_reason'], 'no advisory stage pending')
         self.assertEqual(len(result['operator_gate_runs']), 1)
         self.assertEqual(result['steps'][0]['decision'], 'validated')
 

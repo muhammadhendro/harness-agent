@@ -69,6 +69,19 @@ class Conductor:
         finally:
             workflow.close()
 
+    def run_until_gate(self, config, max_steps=20):
+        """Advance every advisory stage (specialist included) until a gate or a refusal."""
+        require(isinstance(config, dict), 'model config object required')
+        result = self.dispatch(config, max_steps)
+        handled = [dict(stage=step['stage'], state=step.get('state'),
+                        decision=step.get('decision')) for step in result.get('steps', [])]
+        gates = result.get('operator_gate_runs', [])
+        return dict(handled=handled, stopped_reason=result.get('stopped_reason'),
+                    operator_gates=gates, reclaimed=result.get('reclaimed'),
+                    budget=result.get('budget'),
+                    notice=('Approval gate reached; ask the operator.' if gates
+                            else 'No gate reached; inspect the last refusal.'))
+
     def record_coverage(self, review, surface, risk_area, outcome,
                         evidence='', reason=''):
         workflow = self._workflow()

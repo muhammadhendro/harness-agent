@@ -1,8 +1,10 @@
-# Cybersecurity Harness v0.7 — Hermes chat orchestration + agent loop + ARTEX-derived core
+# Cybersecurity Harness v0.8 — Hermes chat orchestration + automation + ARTEX-derived core
 
 Windows-first, local, evidence-driven security review harness. The package implements the workflow from an operator-supplied candidate finding and sanitized evidence to independent review, risk, approval, reporting, QA, release and retest. It does not perform live scanning, exploitation, credential operations or autonomous attack planning in its offline core. The opt-in `greybox.py` module can drive an authorized authenticated session with scope, method and rate gates; see [GREYBOX.md](GREYBOX.md). Hermes profiles can drive the work themselves: each profile is bound to one role and one project, calls the workflow over MCP to claim a packet and submit a result, and carries the guides for that stage as profile skills. The supervisor can run as a **conductor** that orchestrates a whole engagement from one chat session; approval and release stay operator commands unless chat approval is enabled with an explicit phrase. See [AGENT-LOOP.md](AGENT-LOOP.md) and [CHAT-ORCHESTRATION.md](CHAT-ORCHESTRATION.md).
 
 It does not bundle ARTEX or copy Go source. Concepts adapted from ARTEX: asset/review graphs, evidence binding, durable state, budgets and approval.
+
+v0.8 adds unattended execution: `dispatch` now advances specialist stages too, `worker.py` runs every role as a daemon (`--roles all`, `--once`, `--continue-on-error`), and the conductor gained `run_until_gate`. Approval and release stay operator-only.
 
 v0.7 adds chat orchestration: `Install.ps1 -Conductor` turns the supervisor into an orchestrator with `engagement_status`, `start_review`, `dispatch_stages`, `record_coverage`, `publish_snapshot`, `write_report`, `reclaim_expired` and `record_retest`, plus terminal/file toolsets. `-ChatApproval` adds `approve_run`/`release_run`, gated by the operator's `HARNESS_APPROVAL_PHRASE`.
 
@@ -198,6 +200,7 @@ Allowed outcomes: fixed, still_present, cannot_confirm. `status` exposes retest 
 ## 9. Architecture and limits
 
 - Core: `core.py` SQLite asset/review/evidence/finding graph with SHA-256 and exact quotes; `workflow.py` state machine, role packets, leases, audit events, duplicate detection, approval and release digests.
+- Automation: `worker.py` daemon (per role or all), `orchestrator.dispatch` over `ADVISORY_STAGES`, conductor `run_until_gate`. A budget is required; every call reserves against it and stops at the wrap-up reserve.
 - Chat conductor: `conductor.py` (status, start, dispatch, coverage, publish, report, reclaim, retest, phrase-gated approve/release) and `conductor_mcp.py`. Only the supervisor profile can be generated in conductor mode; approval tools exist only with `--chat-approval` and only match `HARNESS_APPROVAL_PHRASE`.
 - Agent loop: `agent_tools.py` role-bound claim/submit/coverage session with no operator path; `agent_mcp.py` the stdio server each non-supervisor profile uses. `setup.py` generates per-profile `skills/` from `review-skills.json` and, with `--agent-tools`/`Install.ps1 -Live`, adds terminal/file toolsets to domain roles only.
 - Greybox: `greybox.py` scope checks, authenticated session, inventory parsers, plan/CRUD builder, gated executor, redacted observations and evidence promotion. Never imported by the offline core; dry run by default. Details in [GREYBOX.md](GREYBOX.md).
