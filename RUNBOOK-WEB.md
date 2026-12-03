@@ -179,6 +179,68 @@ python -E workflow.py --db $db retest $run <new-evidence-id> fixed 'operator' 'C
 Outcomes: `fixed`, `still_present`, `cannot_confirm`. The original released report
 is not rewritten; the retest ledger is additive.
 
+## Worked example: evil.id
+
+Assumes you own the asset or hold written authorization, and that `evil.id` and
+`www.evil.id` are the agreed scope labels. Rehearsed end to end offline with a
+local HAR fixture (no requests sent).
+
+```powershell
+# 1. project, ledger, assets, bound greybox config
+python -E scaffold.py --project EVIL --kind web --scope evil.id --scope www.evil.id --authorization "AUTH-EVIL-01" --base-url https://evil.id
+# prints assets: { "evil.id": "AST-...", "www.evil.id": "AST-..." }
+
+$base = '.\projects\EVIL'; $db = "$base\ledger.db"
+
+# 2. inventory: log in, click every menu, export HAR, save as inventory/session.har
+python -E greybox.py --db $db --config "$base\greybox.json" inventory --har "$base\inventory\session.har"
+# endpoints in scope are stored; third-party hosts in the HAR are skipped and listed
+
+# 3. one review per menu/feature (use the asset id printed above)
+python -E core.py --db $db review AST-... "WSTG-ATHZ-01 object access on /api/users/{id}"
+
+# 4. session, plan, execute (reads only)
+# edit greybox.json: auth form (login_url, username_env, password_env, csrf_field) + verify_url
+Copy-Item "$base\greybox.json" "$base\greybox.local.json"
+$env:GREYBOX_USER = 'operator-account'; $env:GREYBOX_PASS = '...'
+python -E greybox.py --db $db --config "$base\greybox.local.json" session --apply
+python -E greybox.py --db $db --config "$base\greybox.local.json" plan REV-... --output "$base\plan.json"
+python -E greybox.py --db $db --config "$base\greybox.local.json" run "$base\plan.json"            # dry run
+python -E greybox.py --db $db --config "$base\greybox.local.json" run "$base\plan.json" --apply    # reads
+
+# 5. promote a capture to evidence
+python -E greybox.py --db $db --config "$base\greybox.local.json" evidence OBS-... "GET /api/users/42 returned another tenant record"
+
+# 6. candidate, run, specialists, then the review chain
+python -E core.py --db $db candidate "$base\candidate.json"
+python -E workflow.py --db $db start $finding --specialist js --specialist authz
+python -E workflow.py --db $db budget 250000 12 --intent-tokens 60000 --intent-calls 4
+
+# 7. Hermes profiles: one per stage, each claims and submits over MCP
+.\Install.ps1 -Project EVIL -Apply -Live
+.\Run-Hermes.ps1 -Project EVIL -Role pentest-web-js
+.\Run-Hermes.ps1 -Project EVIL -Role pentest-api
+.\Run-Hermes.ps1 -Project EVIL -Role pentest-validator
+.\Run-Hermes.ps1 -Project EVIL -Role pentest-critic
+.\Run-Hermes.ps1 -Project EVIL -Role pentest-risk
+
+# 8. operator gates
+python -E workflow.py --db $db approve $run 'operator' 'Reviewed candidate, evidence and risk'
+.\Run-Hermes.ps1 -Project EVIL -Role pentest-reporter
+.\Run-Hermes.ps1 -Project EVIL -Role pentest-qa
+python -E workflow.py --db $db release $run 'operator' 'Reviewed QA-passed draft'
+python -E workflow.py --db $db report $run "$base\report.md"
+
+# 9. classify what was actually tested, then publish
+python -E coverage_ledger.py --db $db record $review 'https://evil.id/api/users/42' object-level-authorization reported --evidence $evidence
+python -E workflow.py --db $db publish "$base\exchange\snapshot.json"
+```
+
+OpenCode covers the read-only review side: `Run-OpenCode.ps1 -Project EVIL -Role
+pentest-supervisor` can read the published metadata and delegate a packet to the
+specialist agents; it has no live toolsets and no workflow MCP, so the operator
+still claims and imports (or runs the stage in Hermes instead).
+
 ## What the operator must supply
 
 | Input | Why it cannot be automated |

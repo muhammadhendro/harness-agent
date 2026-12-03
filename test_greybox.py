@@ -104,6 +104,15 @@ class InventoryTest(unittest.TestCase):
         get = [item for item in items if item['url'] == 'https://app.invalid/api/users?a=1&b=2']
         self.assertEqual(len(get), 1)
 
+    def test_partition_scope_drops_third_party_hosts(self):
+        items = [g.endpoint('GET', 'https://app.invalid/api/users', 'har'),
+                 g.endpoint('GET', 'https://analytics.invalid/collect', 'har'),
+                 g.endpoint('GET', 'https://cdn.invalid/lib.js', 'har')]
+        accepted, rejected = g.partition_scope(items, g.Scope(['app.invalid'], ['https']))
+        self.assertEqual([item['url'] for item in accepted], ['https://app.invalid/api/users'])
+        self.assertEqual(len(rejected), 2)
+        self.assertIn('outside engagement scope', rejected[0]['reason'])
+
     def test_html_forms_and_routes(self):
         html = ('<a href="/dashboard">x</a>'
                 '<form method="post" action="/api/login">'

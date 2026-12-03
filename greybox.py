@@ -205,6 +205,18 @@ def endpoints_from_routes(base, text):
     return out
 
 
+def partition_scope(items, scope):
+    """Split an inventory into in-scope endpoints and refused ones (third-party hosts)."""
+    accepted, rejected = [], []
+    for item in items:
+        try:
+            scope.check(item['url'])
+            accepted.append(item)
+        except ValueError as error:
+            rejected.append(dict(url=item['url'], reason=str(error)))
+    return accepted, rejected
+
+
 def merge_endpoints(*groups):
     merged = {}
     for group in groups:
@@ -683,11 +695,13 @@ def main():
                                                     Path(args.routes).read_text(encoding='utf-8-sig')))
             require(groups, 'supply at least one of --har --openapi --html --routes')
             items = merge_endpoints(*groups)
-            for item in items:
-                scope.check(item['url'])
-            added = store_endpoints(ledger, items)
-            print(json.dumps(dict(endpoints=len(items), added=added,
-                                  total=len(load_endpoints(ledger))), indent=2))
+            accepted, rejected = partition_scope(items, scope)
+            require(accepted, 'no endpoint in the supplied inventory is inside engagement scope')
+            added = store_endpoints(ledger, accepted)
+            print(json.dumps(dict(endpoints=len(accepted), added=added,
+                                  total=len(load_endpoints(ledger)),
+                                  skipped=len(rejected),
+                                  skipped_sample=rejected[:5]), indent=2))
         elif args.cmd == 'plan':
             items = load_endpoints(ledger)
             require(items, 'inventory is empty; run the inventory command first')

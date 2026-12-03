@@ -28,7 +28,8 @@ class TestScaffold(unittest.TestCase):
         self.assertEqual(greybox['allow_methods'], ['GET'])
         self.assertTrue(any('greybox.py' in line for line in result['runbook']))
         self.assertEqual(result['specialists'], ['recon', 'js', 'authz'])
-        self.assertEqual(len(result['assets']), 2)
+        self.assertEqual(sorted(result['assets']), ['api.invalid', 'app.invalid'])
+        self.assertTrue(all(value.startswith('AST-') for value in result['assets'].values()))
 
         ledger = Ledger(project / 'ledger.db')
         try:
@@ -41,7 +42,7 @@ class TestScaffold(unittest.TestCase):
     def test_second_run_is_idempotent(self):
         scaffold(self.base, 'WEB-002', 'api', ['api.invalid'], 'AUTH-2')
         second = scaffold(self.base, 'WEB-002', 'api', ['api.invalid'], 'AUTH-2')
-        self.assertEqual(second['assets'], [])
+        self.assertEqual(len(second['assets']), 1)
         ledger = Ledger(self.base / 'projects' / 'WEB-002' / 'ledger.db')
         try:
             self.assertEqual(len(ledger.rows('SELECT * FROM assets')), 1)

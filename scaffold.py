@@ -79,11 +79,11 @@ def scaffold(base, project, kind, scopes, authorization, base_url=None, asset_ki
             meta = ledger.meta()
         require(meta['scope'] == scopes and meta['authorization'] == authorization.strip(),
                 'ledger belongs to a different scope or authorization')
-        known = {row['label'] for row in ledger.rows('SELECT label FROM assets')}
-        created = []
+        known = {row['label']: row['id'] for row in ledger.rows('SELECT label, id FROM assets')}
         for label in scopes:
             if label not in known:
-                created.append(ledger.asset(label, asset_kind or ASSET_KIND[kind]))
+                known[label] = ledger.asset(label, asset_kind or ASSET_KIND[kind])
+        created = known
         greybox_path = base / 'greybox.json'
         if base_url and not greybox_path.exists():
             greybox_path.write_text(dump({
